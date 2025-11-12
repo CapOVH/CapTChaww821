@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapTcha Admin Dashboard - CapTcha</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/material-darker.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: #0a0e1a;
+            color: #e1e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1b093d 0%, #000000 100%);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            background: linear-gradient(135deg, #020308 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #e1e8f0;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 30px auto;
+            padding: 0 40px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #000000 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(15, 20, 25, 0.8) 100%);
+            border: 1px solid rgba(2, 3, 5, 0.15);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .card h3 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: rgba(225, 232, 240, 0.7);
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f2545b 0%, #d63c43 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+        }
+
+        .upload-section {
+            display: flex;
+            gap: 30px;
+        }
+
+        .upload-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px dashed rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .upload-box input[type="file"] {
+            display: none;
+        }
+
+        .upload-box label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #0b0d18 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .file-list {
+            margin-top: 20px;
+        }
+
+        .file-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1f35 0%, #0f1419 100%);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .CodeMirror {
+            height: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: rgba(86, 171, 47, 0.15);
+            color: #a8e063;
+            border: 1px solid rgba(86, 171, 47, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(242, 84, 91, 0.15);
+            color: #f2545b;
+            border: 1px solid rgba(242, 84, 91, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CapTcha Admin Dashboard</h1>
+        <a href="/nexusisaadmin/logout" class="logout-btn">Logout</a>
+    </div>
+
+    <div class="container">
+        <div class="tabs" id="userTabs"></div>
+        <div id="tabContents"></div>
+
+        <!-- Change Password Modal -->
+        <div id="passwordModal" class="modal">
+            <div class="modal-content" style="max-width: 500px;">
+                <h2>🔑 Change User Password</h2>
+                <div id="passwordAlert" class="alert" style="display:none;"></div>
+                <form id="passwordForm">
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">User</label>
+                        <input type="text" id="passwordUserDisplay" readonly style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: rgba(225,232,240,0.7);">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">New Password</label>
+                        <input type="text" id="newPassword" placeholder="Enter new password" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #e1e8f0;">
+                    </div>
+                    <button type="submit" class="btn btn-success">Change Password</button>
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.1); color: white;" onclick="closePasswordModal()">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- File Upload Section -->
+        <div class="section">
+            <h2>📁 File Upload System</h2>
+            <div class="upload-section">
+                <div class="upload-box">
+                    <h3>Upload Lua File</h3>
+                    <p>Upload .lua files (downloadable)</p>
+                    <input type="file" id="luaFile" accept=".lua">
+                    <label for="luaFile">Choose Lua File</label>
+                    <div id="luaFiles" class="file-list"></div>
+                </div>
+                <div class="upload-box">
+                    <h3>Upload HTML File</h3>
+                    <p>Upload .html files (renderable)</p>
+                    <input type="file" id="htmlFile" accept=".html,.htm">
+                    <label for="htmlFile">Choose HTML File</label>
+                    <div id="htmlFiles" class="file-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Script Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Edit Script</h2>
+            <div id="alert" class="alert" style="display:none;"></div>
+            <form id="editForm">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Script Name</label>
+                    <input type="text" id="editName" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #e1e8f0;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Resource</label>
+                    <input type="text" id="editResource" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #e1e8f0;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Code</label>
+                    <textarea id="editCode" style="display:none;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Save Changes</button>
+                <button type="button" class="btn" style="background: rgba(255,255,255,0.1); color: white;" onclick="closeModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/lua/lua.min.js"></script>
+    
+    <script>
+        // Anti-inspect protection (light version)
+        (function() {
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.addEventListener('keydown', e => {
+                if (e.key === 'F12' || 
+                    (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+                    (e.ctrlKey && e.key === 'U')) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        })();
+
+        let editor;
+        let currentScriptId = null;
+        let currentPasswordAuthKey = null;
+        let allUsers = [];
+
+        // Initialize CodeMirror
+        function initEditor() {
+            const textarea = document.getElementById('editCode');
+            editor = CodeMirror.fromTextArea(textarea, {
+                mode: 'lua',
+                theme: 'material-darker',
+                lineNumbers: true,
+                indentUnit: 4,
+                indentWithTabs: false,
+                lineWrapping: true
+            });
+        }
+
+        // Load all users
+        async function loadUsers() {
+            const response = await fetch('/api/admin/users');
+            const data = await response.json();
+            
+            if (data.success) {
+                allUsers = data.users;
+                renderTabs();
+                loadFiles();
+            }
+        }
+
+        // Render user tabs
+        function renderTabs() {
+            const tabsContainer = document.getElementById('userTabs');
+            const contentsContainer = document.getElementById('tabContents');
+            
+            tabsContainer.innerHTML = '';
+            contentsContainer.innerHTML = '';
+            
+            allUsers.forEach((user, index) => {
+                // Create tab
+                const tab = document.createElement('div');
+                tab.className = 'tab' + (index === 0 ? ' active' : '');
+                tab.textContent = `${user.discord_name} (${user.auth_key.substring(0, 8)}...)`;
+                tab.onclick = () => switchTab(index);
+                tabsContainer.appendChild(tab);
+                
+                // Create tab content
+                const content = document.createElement('div');
+                content.className = 'tab-content' + (index === 0 ? ' active' : '');
+                content.innerHTML = `
+                    <div class="section">
+                        <h2>👤 User Information</h2>
+                        <div class="card">
+                            <h3>${user.discord_name}</h3>
+                            <p><strong>Auth Key:</strong> ${user.auth_key}</p>
+                            <p><strong>User ID:</strong> ${user.user_id}</p>
+                            <p><strong>Created:</strong> ${new Date(user.created_at).toLocaleString()}</p>
+                            <button class="btn btn-primary" onclick="openPasswordModal('${user.auth_key}', '${user.discord_name}')">🔑 Change Password</button>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <h2>📜 Scripts (${user.scripts.length})</h2>
+                        <div class="grid" id="scripts-${index}"></div>
+                    </div>
+                    <div class="section">
+                        <h2>⚙️ Configs (${user.configs.length})</h2>
+                        <div class="grid" id="configs-${index}"></div>
+                    </div>
+                `;
+                contentsContainer.appendChild(content);
+                
+                // Render scripts
+                const scriptsGrid = content.querySelector(`#scripts-${index}`);
+                user.scripts.forEach(script => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    
+                    const title = document.createElement('h3');
+                    title.textContent = script.name;
+                    card.appendChild(title);
+                    
+                    const resource = document.createElement('p');
+                    resource.textContent = `Resource: ${script.resource}`;
+                    card.appendChild(resource);
+                    
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-primary';
+                    editBtn.textContent = 'Edit';
+                    editBtn.onclick = () => editScript(script.id, script.name, script.resource, script.code);
+                    card.appendChild(editBtn);
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn btn-danger';
+                    deleteBtn.textContent = 'Delete';
+                    deleteBtn.onclick = () => deleteScript(script.id);
+                    card.appendChild(deleteBtn);
+                    
+                    scriptsGrid.appendChild(card);
+                });
+                
+                // Render configs
+                const configsGrid = content.querySelector(`#configs-${index}`);
+                user.configs.forEach(config => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h3>${config.name}</h3>
+                        <p>Created: ${new Date(config.created_at).toLocaleString()}</p>
+                        <button class="btn btn-danger" onclick="deleteConfig(${config.id})">Delete</button>
+                    `;
+                    configsGrid.appendChild(card);
+                });
+            });
+        }
+
+        // Switch tab
+        function switchTab(index) {
+            document.querySelectorAll('.tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.tab-content').forEach((content, i) => {
+                content.classList.toggle('active', i === index);
+            });
+        }
+
+        // Edit script
+        function editScript(id, name, resource, code) {
+            currentScriptId = id;
+            document.getElementById('editName').value = name;
+            document.getElementById('editResource').value = resource;
+            editor.setValue(code);
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        // Open password modal
+        function openPasswordModal(authKey, discordName) {
+            currentPasswordAuthKey = authKey;
+            document.getElementById('passwordUserDisplay').value = `${discordName} (${authKey})`;
+            document.getElementById('newPassword').value = '';
+            document.getElementById('passwordAlert').style.display = 'none';
+            document.getElementById('passwordModal').classList.add('active');
+        }
+
+        // Close password modal
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            currentPasswordAuthKey = null;
+        }
+
+        // Change password form
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const newPassword = document.getElementById('newPassword').value;
+            const alert = document.getElementById('passwordAlert');
+            
+            try {
+                const response = await fetch('/api/admin/user/password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        auth_key: currentPasswordAuthKey,
+                        new_password: newPassword
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert.className = 'alert alert-success';
+                    alert.textContent = 'Password changed successfully!';
+                    alert.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        closePasswordModal();
+                    }, 1500);
+                } else {
+                    alert.className = 'alert alert-error';
+                    alert.textContent = data.message || 'Failed to change password';
+                    alert.style.display = 'block';
+                }
+            } catch (error) {
+                alert.className = 'alert alert-error';
+                alert.textContent = 'Error: ' + error.message;
+                alert.style.display = 'block';
+            }
+        });
+
+        // Save script
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                script_name: document.getElementById('editName').value,
+                resource_name: document.getElementById('editResource').value,
+                script_code: editor.getValue()
+            };
+            
+            const response = await fetch(`/api/admin/scripts/${currentScriptId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            if (response.ok) {
+                showAlert('Script updated successfully!', 'success');
+                setTimeout(() => {
+                    closeModal();
+                    loadUsers();
+                }, 1000);
+            }
+        });
+
+        // Delete script
+        async function deleteScript(id) {
+            if (!confirm('Delete this script?')) return;
+            
+            const response = await fetch(`/api/admin/scripts/${id}`, { method: 'DELETE' });
+            if (response.ok) {
+                loadUsers();
+            }
+        }
+
+        // Delete config
+        async function deleteConfig(id) {
+            if (!confirm('Delete this config?')) return;
+            
+            const response = await fetch(`/api/admin/configs/${id}`, { method: 'DELETE' });
+            if (response.ok) {
+                loadUsers();
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+        }
+
+        // Upload Lua file
+        document.getElementById('luaFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const response = await fetch('/api/admin/upload/lua', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                alert(`Lua uploaded! URL: ${window.location.origin}${data.url}`);
+                loadFiles();
+            }
+        });
+
+        // Upload HTML file
+        document.getElementById('htmlFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const response = await fetch('/api/admin/upload/html', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                alert(`HTML uploaded! URL: ${window.location.origin}${data.url}`);
+                loadFiles();
+            }
+        });
+
+        // Load uploaded files
+        async function loadFiles() {
+            const response = await fetch('/api/admin/files');
+            const data = await response.json();
+            
+            if (data.success) {
+                const luaContainer = document.getElementById('luaFiles');
+                const htmlContainer = document.getElementById('htmlFiles');
+                
+                luaContainer.innerHTML = data.lua_files.map(f => `
+                    <div class="file-item">
+                        <span>${f.name}</span>
+                        <a href="${f.url}" class="btn btn-primary" style="padding: 5px 15px; margin: 0;">Download</a>
+                    </div>
+                `).join('');
+                
+                htmlContainer.innerHTML = data.html_files.map(f => `
+                    <div class="file-item">
+                        <span>${f.name}</span>
+                        <a href="${f.url}" target="_blank" class="btn btn-primary" style="padding: 5px 15px; margin: 0;">View</a>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initEditor();
+            loadUsers();
+        });
+    </script>
+</body>
+</html>
